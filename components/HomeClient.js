@@ -5,6 +5,7 @@ import Nav from './Nav';
 import Footer from './Footer';
 import { toSlug } from '@/lib/db';
 import { IntroThumb, IntroOverlay, isEmbed } from './FeaturedIntro';
+import LazyVideo from './LazyVideo';
 
 const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
@@ -40,13 +41,13 @@ function RevealCard({ children, delay = 0, style = {}, ...props }) {
   );
 }
 
-function ThumbMedia({ project, isMobile }) {
+function ThumbMedia({ project, isMobile, eager = false }) {
   if (isEmbed(project)) return <IntroThumb src={project.embedUrl} poster={project.thumbnail} ratio={project.embedRatio} interactive={isMobile} />;
   const src = project.thumbnail || project.cover;
   const type = project.thumbnail ? (project.thumbType || 'image') : project.coverType;
   if (!src) return <div style={{ width: '100%', height: 240, background: '#111' }} />;
-  if (type === 'video') return <video preload="metadata" src={src} autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />;
-  return <img src={src} alt={project.title} style={{ width: '100%', display: 'block' }} />;
+  if (type === 'video') return <LazyVideo src={src} poster={project.poster} eager={eager} style={{ width: '100%', display: 'block' }} />;
+  return <img src={src} alt={project.title} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : 'auto'} style={{ width: '100%', display: 'block' }} />;
 }
 
 export default function HomeClient({ projects: initialProjects, seo: initialSeo }) {
@@ -102,9 +103,9 @@ export default function HomeClient({ projects: initialProjects, seo: initialSeo 
 
         {isMobile ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
-            {filtered.map((p) => (
+            {filtered.map((p, i) => (
               <RevealCard key={p.id} delay={0} onClick={() => handleProjectClick(p)} style={{ cursor: (p.ready || p.linkTo) ? 'pointer' : 'default' }}>
-                <ThumbMedia project={p} isMobile={isMobile} />
+                <ThumbMedia project={p} isMobile={isMobile} eager={i < 2} />
                 <div style={{ padding: '12px 0 4px' }}>
                   <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.3 }}>{p.title}</div>
                   <div style={{ fontSize: 13, color: 'rgba(255,255,255,.45)', letterSpacing: '.03em', textTransform: 'uppercase', marginTop: 4 }}>{p.subtitle}{p.location || p.year ? ` · ${[p.location, p.year].filter(Boolean).join(' ')}` : ''}</div>
@@ -124,7 +125,7 @@ export default function HomeClient({ projects: initialProjects, seo: initialSeo 
                     style={{ cursor: (p.ready || p.linkTo || isEmbed(p)) ? 'pointer' : 'default', position: 'relative' }}>
                     <div style={{ overflow: 'hidden', background: '#111' }}>
                       <div style={{ transition: 'transform .6s cubic-bezier(.16,1,.3,1)', transform: hovered === p.id ? 'scale(1.03)' : 'scale(1)' }}>
-                        <ThumbMedia project={p} isMobile={isMobile} />
+                        <ThumbMedia project={p} isMobile={isMobile} eager={rowIdx === 0} />
                       </div>
                     </div>
                     <div style={{ padding: '12px 0 18px', background: '#000' }}>

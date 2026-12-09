@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Nav from './Nav';
 import Footer from './Footer';
 import { toSlug } from '@/lib/db';
+import LazyVideo from './LazyVideo';
 
 const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
@@ -39,12 +40,12 @@ function RevealCard({ children, delay = 0, style = {}, ...props }) {
   );
 }
 
-function ThumbMedia({ project }) {
+function ThumbMedia({ project, eager = false }) {
   const src = project.thumbnail || project.cover;
   const type = project.thumbnail ? (project.thumbType || 'image') : project.coverType;
   if (!src) return <div style={{ width: '100%', height: 240, background: '#111' }} />;
-  if (type === 'video') return <video preload="metadata" src={src} autoPlay muted loop playsInline style={{ width: '100%', display: 'block' }} />;
-  return <img src={src} alt={project.title} style={{ width: '100%', display: 'block' }} />;
+  if (type === 'video') return <LazyVideo src={src} poster={project.poster} eager={eager} style={{ width: '100%', display: 'block' }} />;
+  return <img src={src} alt={project.title} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : 'auto'} style={{ width: '100%', display: 'block' }} />;
 }
 
 export default function ListingClient({ projects, seo, title, subtitle, intro }) {
@@ -60,14 +61,14 @@ export default function ListingClient({ projects, seo, title, subtitle, intro })
     }
   };
 
-  const Card = ({ p, delay }) => (
+  const Card = ({ p, delay, eager = false }) => (
     <RevealCard delay={delay}
       onClick={() => go(p)}
       className="listing-card"
       style={{ cursor: 'pointer', position: 'relative' }}>
       <div style={{ overflow: 'hidden', background: '#111', position: 'relative' }}>
         <div className="listing-card-media" style={{ transition: 'transform .6s cubic-bezier(.16,1,.3,1)' }}>
-          <ThumbMedia project={p} />
+          <ThumbMedia project={p} eager={eager} />
         </div>
         {p.status === 'sold' && (
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -105,14 +106,14 @@ export default function ListingClient({ projects, seo, title, subtitle, intro })
           <div style={{ textAlign: 'center', padding: '100px 0', color: 'rgba(255,255,255,.2)', fontSize: 13, letterSpacing: '.07em', textTransform: 'uppercase' }}>Nothing here yet</div>
         ) : isMobile ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
-            {projects.map((p) => <Card key={p.id} p={p} delay={0} />)}
+            {projects.map((p, i) => <Card key={p.id} p={p} delay={0} eager={i < 2} />)}
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
             {[0, 1, 2].map((col) => (
               <div key={col} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {projects.filter((_, i) => i % 3 === col).map((p, rowIdx) => (
-                  <Card key={p.id} p={p} delay={col * 80 + rowIdx * 40} />
+                  <Card key={p.id} p={p} delay={col * 80 + rowIdx * 40} eager={rowIdx === 0} />
                 ))}
               </div>
             ))}

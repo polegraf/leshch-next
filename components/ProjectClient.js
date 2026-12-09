@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Nav from './Nav';
 import Footer from './Footer';
 import AgeGate from './AgeGate';
+import LazyVideo from './LazyVideo';
 
 const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
@@ -22,7 +23,7 @@ function CoverMedia({ project, style }) {
   if (!project.cover) return <div style={style} />;
   if (project.coverType === 'video') return (
     <div style={{ ...style, overflow: 'hidden' }}>
-      <video preload="metadata" src={project.cover} autoPlay muted loop playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <LazyVideo src={project.cover} poster={project.poster} eager style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
     </div>
   );
   return (
@@ -37,13 +38,13 @@ function MediaSlot({ src, type, caption, ratio, autoplay }) {
   if (type === 'video') return (
     <div style={{ width: '100%', aspectRatio: ratio, background: '#111', overflow: 'hidden' }}>
       {autoplay
-        ? <video preload="metadata" src={src} autoPlay muted loop playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        : <video preload="metadata" src={src} controls style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+        ? <LazyVideo src={src} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        : <LazyVideo src={src} controls autoPlay={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
     </div>
   );
   return (
     <div style={{ width: '100%', aspectRatio: ratio, background: '#111', overflow: 'hidden' }}>
-      <img loading="lazy" src={src} alt={caption || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <img loading="lazy" decoding="async" src={src} alt={caption || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
     </div>
   );
 }
