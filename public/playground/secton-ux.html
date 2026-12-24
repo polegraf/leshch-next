@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Secton — UX prototype</title>
+<style>
+:root{--ink:#181818;--body:#464646;--line:#c8c8c6;--grey:#efefed;--white:#fff;--tool:46px;--max:1330px;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scrollbar-gutter:stable;background:#dededc;scroll-padding-top:var(--offset,var(--tool))}
+body{margin:0;font:16px/1.48 "Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dd,dl,ol,ul,fieldset{margin:0}
+a,button,input,textarea,select{color:inherit;font:inherit}
+button,fieldset{background:transparent;padding:0;border:0}
+button,a,summary,select{cursor:pointer;touch-action:manipulation}
+a{text-decoration:none}
+button{text-align:inherit}
+input,textarea,select{border-radius:0;min-width:0;background:#fff}
+::selection{background:#242424;color:white}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+:focus:not(:focus-visible),[tabindex="-1"]:focus{outline:none}
+svg{display:block;flex:none;width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:fixed;left:8px;top:-200px;z-index:90;background:white;color:#111;padding:12px}
+.skip:not(:focus){clip-path:inset(100%);pointer-events:none}
+.skip:focus{top:8px}
+.controls{position:sticky;top:0;z-index:10;background:#242424;color:#fff}
+.controlbar{max-width:1850px;margin:auto;padding:0 clamp(16px,2.4vw,48px);display:grid;grid-template-columns:1fr auto;height:var(--tool);align-items:stretch}
+.view,.devices{display:flex;gap:22px;align-items:stretch}
+.controlbar button,.controlbar a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:13px;font-weight:500;line-height:1;color:#c5c5c5}
+.controlbar button:hover,.controlbar a:hover,.controlbar [aria-current],.controlbar [aria-pressed=true]{color:white}
+.controlbar .view [aria-current]{box-shadow:inset 0 -2px 0 white}
+.controlbar .devices{gap:0}
+.devices button{width:46px;position:relative}
+.devices svg{height:18px;width:18px}
+.devices button[aria-pressed=true]{background:#454545}
+#viewport{background:white;min-height:calc(100vh - var(--offset,var(--tool)));container-type:inline-size;display:flex;flex-direction:column;margin:0 auto}
+.phone #viewport{max-width:390px;margin:22px auto;border:1px solid #bbb;box-sizing:content-box}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:780px){
+ .devices{display:none}
+ .view{justify-content:center}
+ .phone #viewport{margin:0;max-width:none;border:0}
+}
+@media(max-width:510px){
+ .controlbar{padding:0 12px}
+ .controlbar .view{gap:14px}
+ .controlbar a,.controlbar button{font-size:12px;gap:6px}
+ .controlbar .view svg{display:none}
+}
+.wrap{max-width:var(--max);width:88%;margin-inline:auto}
+.page{flex:1}
+.sitehead{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:2}
+.navbar{display:flex;align-items:center;gap:32px;min-height:clamp(72px,6cqw,100px)}
+.wordmark{font-weight:750;font-size:clamp(25px,2.13cqw,36px);line-height:1;letter-spacing:-.06em;display:inline-flex;align-items:center;min-height:44px}
+.navlinks{display:flex;gap:clamp(24px,3cqw,60px);margin-left:auto}
+.navlinks a,.foot a,.textlink,.plainbtn{min-height:44px;display:inline-flex;align-items:center;gap:9px;font-weight:500;letter-spacing:-.015em}
+.navlinks a{position:relative;font-size:clamp(15px,1.15cqw,19px)}
+.navlinks a:is([aria-current],:hover):after{content:"";position:absolute;bottom:2px;width:100%;height:2px;background:currentColor;left:0}
+.menu{display:none}
+.button,.primary{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:48px;padding:11px 20px;line-height:1.25;letter-spacing:-.013em;font-weight:500;font-size:16px;border:1px solid var(--ink);background:white;color:var(--ink)}
+.primary,.button[aria-current]{color:white;background:var(--ink);border-color:var(--ink)}
+.navbar .button{margin-left:clamp(2px,2cqw,36px);min-height:44px;padding:9px 18px;font-size:clamp(15px,1.15cqw,19px)}
+.button:is(:hover,:focus-visible),.primary:hover,.primary:focus-visible{background:#3a3a3a;color:#fff}
+.button:focus-visible,.primary:focus-visible{outline-color:#111}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;margin-top:24px}
+.textlink,.plainbtn{padding:0;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+.textlink:hover,.plainbtn:hover{text-decoration-thickness:2px}
+p,.summary,dd{color:var(--body);text-wrap:pretty;letter-spacing:-.01em}
+h1,h2,h3{font-weight:550;line-height:1.09;letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(44px,5.25cqw,84px)}
+h2{font-size:clamp(26px,2.5cqw,44px)}
+h3{font-size:clamp(22px,1.83cqw,31px);letter-spacing:-.035em}
+.hero{background:var(--grey);border-bottom:1px solid var(--line)}
+.lead{display:grid;grid-template-columns:55% 40%;gap:5%;align-items:center;padding-block:clamp(46px,5.1cqw,94px)}
+.lead h1{letter-spacing:-.061em;line-height:1.01}
+.intro .lead h1{font-size:clamp(45px,5.75cqw,92px);font-weight:550}
+.lead p,.lede{font-size:clamp(18px,1.44cqw,24px);line-height:1.43;letter-spacing:-.018em;max-width:50ch}
+.intro .lead p{max-width:42ch}
+.lead .primary{margin-top:24px}
+.lead.compact{grid-template-columns:41% 54%;padding-block:clamp(33px,3.8cqw,68px)}
+.band{display:grid;grid-template-columns:26% minmax(0,1fr);gap:6%;padding-block:clamp(44px,4.65cqw,86px)}
+.band+.band{border-top:1px solid var(--line)}
+.linkrows{border-top:1px solid #777}
+.linkrow{display:grid;grid-template-columns:42% 1fr 30px;gap:3%;align-items:center;padding:clamp(22px,2.1cqw,36px) 0;border-bottom:1px solid var(--line);min-height:86px}
+.linkrow h3{line-height:1.16;max-width:19ch}
+.linkrow .summary,.copy,.copy p,.info dd,.teaser p{font-size:clamp(16px,1.23cqw,20px)}
+.linkrow svg{width:25px;height:25px;justify-self:end}
+.linkrow:hover h3,.teaser:hover h2,.choice:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.linkrow:hover svg,.teaser:hover svg{transform:translateX(3px)}
+.teasers{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding-block:clamp(40px,4.4cqw,78px)}
+.teaser{display:flex;flex-direction:column;align-items:start;gap:17px;padding-right:10%}
+.teaser+.teaser{padding:0 0 0 10%;border-left:1px solid var(--line)}
+.teaser h2{display:flex;align-items:center;justify-content:space-between;width:100%;gap:14px}
+.teaser svg{width:26px;height:26px}
+.teaser p{max-width:48ch}
+.foot{background:var(--grey);border-top:1px solid var(--line);padding-block:28px}
+.footin{display:flex;align-items:center;gap:clamp(18px,2.2cqw,40px);font-size:15px;flex-wrap:wrap}
+.foot .wordmark{font-size:20px;letter-spacing:-.055em;font-weight:700;margin-right:auto}
+.foot a:not(.wordmark):hover,.foot button:hover{text-decoration:underline;text-underline-offset:3px}
+.foot button{display:inline-flex;align-items:center;min-height:44px}
+.foot .mail{font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.choices{display:flex;flex-direction:column;align-self:start;border-top:1px solid #999}
+.choice{min-height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:13px;gap:14px;letter-spacing:-.018em;font-size:clamp(16px,1.28cqw,21px)}
+.choice[aria-current]{font-weight:650}
+.choice:not([aria-current]) svg{visibility:hidden}
+.choice svg{flex:none}
+.choices-title{font-size:14px;display:block;margin-bottom:15px;font-weight:500}
+.copy{max-width:79ch}
+.copy h2{margin-bottom:20px}
+.copy p+p{margin-top:12px}
+.info{margin-top:26px;border-top:1px solid #aaa}
+.info>div{display:grid;grid-template-columns:30% auto;gap:5%;border-bottom:1px solid var(--line);padding:17px 0}
+.info dt{font-weight:550;font-size:clamp(17px,1.32cqw,22px);line-height:1.32;letter-spacing:-.02em}
+.note{font-size:14px;line-height:1.4;color:#565656}
+.continue{background:#f4f4f3;padding-block:clamp(32px,3.2cqw,60px);border-top:1px solid var(--line)}
+.continue .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.continue h2{font-size:clamp(24px,2.2cqw,38px)}
+details{border-block:1px solid var(--line);margin-top:24px}
+summary{list-style:none;padding-block:15px;font-size:17px;font-weight:550;display:flex;gap:15px;justify-content:space-between;align-items:center;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:400 25px/1 Arial}
+details[open] summary:after{content:"−"}
+details .info{margin:0}
+details .info>div:last-child{border:0}
+#company .band,#commodities .band{padding-block:clamp(36px,3.5cqw,68px)}
+#commodities .band .info{margin:0}
+#commodities .band .info>div:first-child{padding-top:0}
+#commodities .band .info{border-top:0}
+#commodities .band .info>div:last-child{border:0;padding-bottom:0}
+.copy .sub{margin-top:26px;font-size:20px;font-weight:550;margin-bottom:8px}
+.copy .sub:first-child{margin-top:0}
+.formlayout{display:grid;grid-template-columns:34% 55%;justify-content:space-between;align-items:start;padding-block:clamp(40px,4.8cqw,84px)}
+.formlayout h1{margin-bottom:22px}
+.formlayout h2{font-size:clamp(26px,2.18cqw,36px);margin-bottom:14px}
+.info-rail{align-self:start}
+.info-rail .lede{font-size:clamp(17px,1.32cqw,22px)}
+.contactline{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.contactline h3{font-size:17px;margin-bottom:7px;letter-spacing:-.01em}
+.contactline .textlink{font-size:19px}
+.fields{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:19px 18px}
+.field{display:flex;flex-direction:column;min-width:0;gap:6px}
+.full,.wide{grid-column:1/-1}
+label,.check-label{font-size:16px;font-weight:500;line-height:1.35;letter-spacing:-.012em}
+input,textarea,select{padding:11px 12px;line-height:1.4;font-size:16px;border:1px solid #777;min-height:46px;color:#181818;width:100%}
+textarea{min-height:104px;resize:vertical;display:block}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;line-height:1.4}
+.check input{min-height:0;width:20px;height:20px;margin:0;accent-color:#222;flex:none}
+[aria-invalid=true]{border:2px solid #9a2424}
+.problem,.error-alert{color:#912424;font-size:15px;font-weight:550}
+.error-alert{border:2px solid currentColor;margin-top:18px;padding:13px 15px}
+.error-alert a{display:inline-block;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.error-alert ul{list-style:none;padding:0;margin-top:3px}
+.banner{background:#f1f1f0;padding:13px 16px;font-size:15px;line-height:1.4}
+.banner a,.note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.review .info dd{white-space:pre-wrap;overflow-wrap:anywhere}
+.review .info{margin-bottom:24px}
+.done{border-top:1px solid #333;padding-top:24px}
+.done p{font-size:18px}
+dialog{max-width:min(462px,92vw);width:100%;background:#fff;border:1px solid #666;padding:32px;position:fixed;color:#111;max-height:92dvh}
+dialog::backdrop{background:#1117}
+dialog h2{font-size:28px;margin-bottom:14px}
+.dialoghead{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.close{display:grid;place-items:center;min-width:44px;height:44px;margin:-7px -11px 0 0;font-size:30px}
+.close:hover{background:#eee}
+</style>
+<style>
+#map{background:#f6f6f5;padding:clamp(28px,5cqw,76px) 0}
+#map h1{font-size:clamp(34px,3.8cqw,62px)}
+.mapintro{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mapintro p{font-size:16px}
+.tree{--arm:clamp(20px,3.4cqw,52px);--gap:clamp(12px,1.8cqw,28px);--wire:#777;position:relative;margin-top:clamp(28px,4.2cqw,72px)}
+.node{background:#fff;border:1px solid #969696;display:flex;flex-direction:column;gap:16px;padding:clamp(16px,1.8cqw,32px);position:relative}
+.node:hover{border-color:#161616;box-shadow:inset 0 0 0 1px #161616}
+.node h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(20px,2.1cqw,34px);line-height:1.12}
+.node h2 svg{width:20px;height:20px}
+.node p{font-size:clamp(15px,1.18cqw,19px)}
+.node.root{margin:auto;width:max(255px,29%);border-color:#111}
+.root:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:calc(var(--arm) + 1px);background:var(--wire)}
+.children{padding-top:calc(var(--arm)*2);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);position:relative}
+.children:before{content:"";position:absolute;top:var(--arm);left:calc((100% - var(--gap)*3)/8);right:calc((100% - var(--gap)*3)/8);height:1px;background:var(--wire)}
+.children .node:before{content:"";position:absolute;bottom:100%;left:50%;height:calc(var(--arm) + 1px);width:1px;background:var(--wire)}
+.aux{display:flex;gap:24px;padding-top:22px;border-top:1px solid #aaa;margin-top:clamp(34px,4.8cqw,84px);flex-wrap:wrap;align-items:center}
+.aux strong{margin-right:auto;letter-spacing:-.02em;font-weight:550}
+#map .note{margin-top:24px}
+@container(max-width:1020px){
+ .wrap{width:91%}
+ .lead{grid-template-columns:52% 44%;gap:4%}
+ .intro .lead h1{font-size:5.7cqw}
+ .navbar{gap:20px}
+ .navbar .button{margin:0}
+ .band{grid-template-columns:25% minmax(0,1fr);gap:5%}
+ .linkrow{grid-template-columns:39% 1fr 24px}
+ .formlayout{grid-template-columns:35% 58%}
+ .children .node{padding:14px}
+ .node h2{font-size:2.2cqw}
+ .footer .wordmark{font-size:20px}
+}
+@container(max-width:780px){
+ .wrap{width:89%}
+ .navbar{min-height:68px;gap:19px}
+ .navbar .wordmark{margin-right:auto;font-size:23px}
+ .navbar .button{border:0;padding:0;gap:6px;min-height:44px;background:white;color:var(--ink)}
+ .navbar .button[aria-current]{text-decoration:underline;text-underline-offset:5px}
+ .menu{display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px}
+ .menu svg{width:21px;height:21px}
+ .navlinks{position:absolute;background:white;left:0;right:0;top:100%;border-block:1px solid #bbb;padding:8px 5.5cqw 18px;display:none}
+ .navbar.open .navlinks{display:flex;flex-direction:column;gap:0;max-height:calc(100dvh - 180px);overflow:auto}
+ .navlinks a{min-height:49px;display:flex;border-bottom:1px solid var(--line);font-size:18px}
+ .navlinks a[aria-current]{font-weight:650}
+ .navlinks a:is([aria-current],:hover):after{display:none}
+ .navlinks a[aria-current]:before{content:"•";font-size:15px}
+ .lead,.lead.compact,.formlayout,.band{grid-template-columns:minmax(0,1fr);gap:24px}
+ .lead,.lead.compact{padding-block:40px}
+ .intro .lead h1{font-size:min(10.3cqw,67px)}
+ .lead h1,.formlayout h1{font-size:clamp(36px,8cqw,54px)}
+ .lead p,.intro .lead p{max-width:48ch;font-size:18px}
+ .hero .primary{margin-top:22px}
+ .band,#company .band,#commodities .band,.formlayout{padding-block:32px}
+ .band,.formlayout{gap:22px}
+ .choices-title{display:none}
+ .choices{margin-bottom:4px;scroll-margin-top:16px}
+ .choice{min-height:49px;padding-block:12px}
+ .choice svg{transform:rotate(90deg)}
+ .continue .wrap{align-items:flex-start;flex-direction:column;gap:18px}
+ .linkrow{grid-template-columns:1fr 30px;gap:8px 20px}
+ .linkrow h3{max-width:none}
+ .linkrow .summary{grid-column:1;max-width:52ch}
+ .linkrow svg{grid-column:2;grid-row:1/3;align-self:start;width:22px;height:22px}
+ .footin{gap:0 20px;align-items:start}
+ .foot .wordmark{width:100%}
+ .foot .mail{width:100%}
+ .foot{padding-block:18px}
+ .teasers{display:block;border-top:0;padding-block:0}
+ .teaser,.teaser+.teaser{padding:26px 0;border:0;border-top:1px solid var(--line);gap:12px}
+ .info-rail{display:contents}
+ .info-rail .contactline{order:2;margin:0}
+ .intro-block h1{margin-bottom:12px}
+ .formcolumn{padding-top:24px;border-top:1px solid #aaa}
+ .formlayout h2{font-size:24px}
+ .tree{--arm:18px}
+ .node.root{width:100%}
+ .root:after,.children:before{display:none}
+ .children{grid-template-columns:1fr;padding:16px 0 0 20px;border-left:1px solid #888}
+ .children .node{padding:16px;gap:8px}
+ .node h2{font-size:22px}
+ .children .node:before{top:29px;left:-21px;width:21px;height:1px}
+ .children .node:last-child:after{content:"";position:absolute;left:-23px;top:30px;bottom:-1px;width:4px;background:#f6f6f5}
+ .aux{display:grid;gap:2px;justify-items:start}
+ .aux strong{margin-bottom:8px}
+}
+@container(max-width:520px){
+ .lead,.lead.compact{padding-block:33px;gap:18px}
+ .lead p,.intro .lead p{font-size:17px}
+ .info>div{grid-template-columns:minmax(0,1fr);gap:5px}
+ .fields{grid-template-columns:1fr}
+ .formcolumn,.info-rail,.intro-block,.copy,.contactline{min-width:0}
+ .formcolumn .actions{gap:10px 15px}
+ .navbar{gap:14px}
+ .wordmark{font-size:22px}
+ .actions .primary{min-width:0}
+ .footin{gap:0 16px}
+}
+@container(max-width:360px){
+ .nav-contact svg{display:none}
+ .navbar{gap:10px}
+ .menu{gap:4px}
+ .navbar .wordmark{font-size:20px}
+ .intro .lead h1{font-size:10cqw}
+ .footin{font-size:14px;gap:0 10px}
+ .hero h1{font-size:10.8cqw}
+ .button,.primary{font-size:15px;gap:12px}
+}
+[tabindex="-1"],.field input,.field textarea,.field select{scroll-margin-block:22px}
+.review .info>div{grid-template-columns:30% minmax(0,1fr)}
+.field .problem{font-weight:500}
+#newsletter{overscroll-behavior:contain}
+.formcolumn,.review,.review .info,.fields,.fields>.field{min-width:0}
+.phone dialog{max-width:min(360px,92vw)}
+#content:has(#map:not([hidden])){background:#f6f6f5}
+@container(max-width:520px){.review .info>div{grid-template-columns:minmax(0,1fr)}}
+@media (forced-colors:active){.choice[aria-current],.controlbar [aria-current]{text-decoration:underline}}
+@media print{
+ html,body,#viewport{background:#fff!important}
+ .controls,.skip,dialog,.menu{display:none!important}
+ .phone #viewport{margin:0;border:0;max-width:none}
+ .hero,.foot,.continue,.primary,.button{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .formlayout,.band,.teasers,.info>div,.linkrow{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0">
+ <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="hamburger" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</svg>
+<a class="skip" href="#content">Skip to content</a>
+<div class="controls" lang="ru" aria-label="Просмотр макета" role="region">
+ <div class="controlbar">
+  <nav class="view" aria-label="Режим">
+   <a id="protoLink" href="#home" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M9 9v11"/></svg>Прототип</a>
+   <a id="mapLink" href="#map"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5"/><path d="M12 7v5m-6 4v-4h12v4"/><rect x="3" y="16" width="6" height="5"/><rect x="15" y="16" width="6" height="5"/></svg>Карта сайта</a>
+  </nav>
+  <div class="devices" role="group" aria-label="Ширина макета">
+   <button id="desktop" type="button" aria-label="На всю ширину" title="На всю ширину" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M12 17v4M8 21h8"/></svg></button>
+   <button id="phone" type="button" aria-label="Ширина телефона" title="Телефон · 390 px" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18.5h2"/></svg></button>
+  </div>
+ </div>
+</div>
+<div id="viewport">
+ <header class="sitehead">
+  <div class="wrap navbar">
+   <a class="wordmark" href="#home" aria-label="Secton home">SECTON</a>
+   <nav class="navlinks" id="nav" aria-label="Main navigation">
+    <a href="#home">Home</a><a href="#services">Services</a><a href="#commodities">Commodities</a><a href="#company">Company</a>
+   </nav>
+   <a class="nav-contact button" href="#contact">Contact <svg aria-hidden="true"><use href="#out"/></svg></a>
+   <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span><svg aria-hidden="true"><use href="#hamburger"/></svg></button>
+  </div>
+ </header>
+ <main id="content" class="page" tabindex="-1">
+  <section id="home" class="screen" aria-labelledby="home-title">
+   <div class="hero intro">
+    <div class="wrap lead">
+     <h1 id="home-title">Energy Trade and<br>Logistics Services</h1>
+     <div>
+      <p>Secton organises trades between suppliers and buyers of crude oil and refined products. Our Dubai team helps both sides agree on terms, manages risk and coordinates delivery.</p>
+      <a class="primary" href="#contact/trade">Discuss a trade <svg aria-hidden="true"><use href="#right"/></svg></a>
+     </div>
+    </div>
+   </div>
+   <div class="wrap band">
+    <h2>Our Services</h2>
+    <div class="linkrows">
+     <a class="linkrow" href="#services/trade"><h3>Trade Execution</h3><span class="summary">Find a trading partner, agree on terms and coordinate shipping.</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+     <a class="linkrow" href="#services/logistics"><h3>Logistics Consultancy</h3><span class="summary">Assess supply chain risks and identify ways to reduce costs.</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+     <a class="linkrow" href="#services/marine"><h3>Marine Projects Consultancy</h3><span class="summary">Plan vessel procurement and the logistics of offshore operations.</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+    </div>
+   </div>
+   <div class="wrap teasers">
+    <a href="#commodities" class="teaser"><h2>Commodities <svg aria-hidden="true"><use href="#right"/></svg></h2><p>Our work centres on refined petroleum products and crude oil. We also arrange trades in industrial and agricultural commodities.</p></a>
+    <a href="#company" class="teaser"><h2>Company <svg aria-hidden="true"><use href="#right"/></svg></h2><p>Based in Dubai since 2019, we work with producers, refineries, traders and buyers across Africa, Asia and Latin America.</p></a>
+   </div>
+  </section>
+  <section id="services" hidden class="screen" aria-labelledby="services-title">
+   <div class="hero"><div class="wrap lead compact">
+    <h1 id="services-title">Services</h1>
+    <p>We manage international trades for suppliers and buyers. We also advise companies on supply chains and marine projects.</p>
+   </div></div>
+   <div class="wrap band">
+    <nav class="choices" aria-label="Services">
+     <a class="choice" href="#services/trade">Trade Execution <svg aria-hidden="true"><use href="#right"/></svg></a>
+     <a class="choice" href="#services/logistics">Logistics Consultancy <svg aria-hidden="true"><use href="#right"/></svg></a>
+     <a class="choice" href="#services/marine">Marine Projects Consultancy <svg aria-hidden="true"><use href="#right"/></svg></a>
+    </nav>
+    <article data-service="trade" class="copy">
+     <h2 tabindex="-1">Trade Execution</h2>
+     <p>Secton takes responsibility for the commercial terms, day-to-day operations and logistics of a trade. We work with producers, refineries, traders and end buyers.</p>
+     <dl class="info">
+      <div><dt>Sourcing</dt><dd>We match suppliers with buyers, assess market risks and check compliance.</dd></div>
+      <div><dt>Trade terms</dt><dd>We help both parties agree on product specifications, volumes and the delivery schedule.</dd></div>
+      <div><dt>Shipping</dt><dd>We arrange cargo space on chartered vessels and through shipping partners. We plan routes around ports, timing and cost.</dd></div>
+      <div><dt>Port operations</dt><dd>We coordinate storage, loading and transfers between vessels. We also arrange fuel for the ship’s own engines.</dd></div>
+     </dl>
+     <div class="actions"><a class="primary" href="#contact/trade">Discuss a trade <svg aria-hidden="true"><use href="#right"/></svg></a><a href="#commodities" class="textlink">Commodities we work with</a></div>
+    </article>
+    <article data-service="logistics" class="copy" hidden>
+     <h2 tabindex="-1">Logistics Consultancy</h2>
+     <p>We help companies plan supply chains, assess risks and identify ways to move goods more efficiently.</p>
+     <dl class="info">
+      <div><dt>Supply chain review</dt><dd>We examine how goods move from suppliers to buyers and where delays or extra costs can arise.</dd></div>
+      <div><dt>Transport planning</dt><dd>We help your team compare routes and handling options against delivery times and cost.</dd></div>
+      <div><dt>Risk management</dt><dd>We advise on reducing the risks that could interrupt a shipment.</dd></div>
+     </dl>
+     <div class="actions"><a class="primary" href="#contact/logistics">Discuss logistics <svg aria-hidden="true"><use href="#right"/></svg></a></div>
+    </article>
+    <article data-service="marine" class="copy" hidden>
+     <h2 tabindex="-1">Marine Projects Consultancy</h2>
+     <p>We advise project teams on vessel procurement and the logistics of offshore operations.</p>
+     <dl class="info">
+      <div><dt>Vessel procurement</dt><dd>We advise on sourcing vessels to meet the needs of a marine project.</dd></div>
+      <div><dt>Offshore logistics</dt><dd>We help plan the maritime operations that support work offshore.</dd></div>
+      <div><dt>Project requirements</dt><dd>We help teams account for operational requirements, compliance and cost when planning a project.</dd></div>
+     </dl>
+     <div class="actions"><a class="primary" href="#contact/marine">Discuss a marine project <svg aria-hidden="true"><use href="#right"/></svg></a></div>
+    </article>
+   </div>
+  </section>
+  <section id="commodities" hidden class="screen" aria-labelledby="goods-title">
+   <div class="hero"><div class="wrap lead compact"><h1 id="goods-title">Commodities</h1><p>We specialise in trades involving crude oil and refined petroleum products. Our experience also covers industrial materials and agricultural commodities.</p></div></div>
+   <div class="wrap band"><h2>Energy</h2>
+    <div class="copy"><dl class="info">
+     <div><dt>Refined petroleum products</dt><dd><p>We coordinate transactions between refineries, traders and buyers across four main product groups.</p><p>Naphtha · Diesel fuel · Gasoline · Fuel oil</p></dd></div>
+     <div><dt>Crude oil</dt><dd>We connect suppliers with buyers, structure the transaction and manage the logistics of delivery.</dd></div>
+    </dl></div>
+   </div>
+   <div class="wrap band"><h2>Industrial Materials</h2>
+    <div class="copy"><dl class="info">
+     <div><dt>Metal ores</dt><dd>Coordinating procurement and transport for industrial buyers.</dd></div>
+     <div><dt>Tar &amp; asphalt</dt><dd>Arranging deliveries for infrastructure and industrial projects.</dd></div>
+    </dl></div>
+   </div>
+   <div class="wrap band"><h2>Agriculture</h2>
+    <div class="copy"><dl class="info">
+     <div><dt>Chemical fertilizers</dt><dd>Coordinating procurement and distribution for agriculture.</dd></div>
+     <div><dt>Grains, cereals &amp; legumes</dt><dd>Connecting agricultural producers with buyers in international food markets.</dd></div>
+    </dl></div>
+   </div>
+   <div class="continue"><div class="wrap"><a class="textlink" href="#services/trade">How we manage a trade</a><a class="primary" href="#contact/trade">Discuss a trade <svg aria-hidden="true"><use href="#right"/></svg></a></div></div>
+  </section>
+  <section id="company" hidden class="screen" aria-labelledby="company-title">
+   <div class="hero"><div class="wrap lead compact"><h1 id="company-title">About Secton</h1>
+    <p>Secton has organised international commodity trades from Dubai since 2019. Our first transactions grew into long-term partnerships and regular shipments across several markets.</p>
+   </div></div>
+   <div class="wrap band">
+    <h2>How We Work</h2>
+    <div class="copy"><p>We aim to make cross-border trade easier by planning sourcing and transport together. We use market information to assess risk and coordinate each transaction.</p>
+     <details>
+      <summary>Our Values</summary>
+      <dl class="info">
+       <div><dt>Integrity in trade</dt><dd>We make commercial terms clear to both parties and check compliance.</dd></div>
+       <div><dt>Strategic partnerships</dt><dd>We build lasting relationships with suppliers and logistics providers.</dd></div>
+       <div><dt>Global reach</dt><dd>We connect producers and buyers across international markets.</dd></div>
+       <div><dt>Innovation</dt><dd>We review how we work as markets and shipping conditions change.</dd></div>
+       <div><dt>Customer-centric approach</dt><dd>We plan each transaction around the needs of the parties involved.</dd></div>
+      </dl>
+     </details>
+    </div>
+   </div>
+   <div class="wrap band"><h2>Markets and Partners</h2>
+    <div class="copy"><p>We work with refineries, producers, traders, shipping companies and end buyers. Our markets include <span>Morocco, Turkey, Brazil, Paraguay, Argentina, Malaysia, Singapore, Pakistan and India</span>.</p>
+    <div class="actions"><a class="primary" href="#contact/partner">Propose a partnership <svg aria-hidden="true"><use href="#right"/></svg></a></div></div>
+   </div>
+   <div class="wrap band"><h2>Sustainability &amp; Responsibility</h2>
+    <div class="copy">
+     <h3 class="sub">Fuel and Resources</h3><p>Our work includes investing in cleaner fuels, planning efficient routes and using resources responsibly.</p>
+     <h3 class="sub">Communities and Youth Sport</h3><p>We support education, healthcare and local development. Our work in youth sport includes football academies, tournaments and a partnership with <span>Dubai United Youth Academy</span>.</p>
+    </div>
+   </div>
+  </section>
+  <section class="screen" id="contact" hidden aria-labelledby="contact-title">
+   <div class="wrap formlayout">
+    <div class="info-rail">
+     <div class="intro-block">
+      <h1 id="contact-title">Contact</h1>
+      <p class="lede">Tell us about your trade or project, or email the team directly.</p>
+      <a class="textlink" href="mailto:info@secton.ae">info@secton.ae <svg aria-hidden="true"><use href="#out"/></svg></a>
+     </div>
+     <div class="contactline"><h3>Dubai Office</h3><p>Gold Crest Executive, Offices 1011–1012<br>Jumeirah Lakes Towers, Dubai, UAE</p></div>
+     <div class="contactline"><h3>Careers</h3><a class="textlink" href="#careers">Apply to join Secton <svg aria-hidden="true"><use href="#right"/></svg></a></div>
+    </div>
+    <div class="formcolumn">
+     <form id="enquiry" novalidate autocomplete="off" data-kind="enquiry">
+      <h2 tabindex="-1">Business Enquiry</h2>
+      <p class="banner">Prototype only. Use sample details. Nothing will be sent.</p>
+      <div class="error-alert" tabindex="-1" role="alert" hidden></div>
+      <div class="fields">
+       <div class="field full">
+        <label for="topic">What would you like to discuss?</label>
+        <select id="topic" name="topic">
+         <option value="trade">Trade execution</option>
+         <option value="logistics">Logistics consultancy</option>
+         <option value="marine">Marine projects consultancy</option>
+         <option value="partner">Partnership</option>
+         <option value="general" selected>General enquiry</option>
+        </select>
+       </div>
+       <div class="field full">
+        <label for="message">How can we help?</label>
+        <p class="note" id="hint" aria-live="polite">Describe your question or project.</p>
+        <textarea name="message" id="message" rows="4" required aria-describedby="hint" data-error="Describe what you need help with."></textarea>
+       </div>
+       <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" required data-error="Enter your name.">
+       </div>
+       <div class="field"><label for="email">Email</label>
+        <input type="email" name="email" id="email" required data-error="Enter an email address.">
+       </div>
+       <div class="field full"><label for="organisation">Company (optional)</label><input id="organisation" name="organisation"></div>
+       <div class="full"><a class="textlink" href="#privacy">Privacy Policy</a></div>
+      </div>
+      <button class="primary" type="submit">Review enquiry <svg aria-hidden="true"><use href="#right"/></svg></button>
+     </form>
+     <div class="review" hidden></div><div class="done" hidden></div>
+    </div>
+   </div>
+  </section>
+  <section class="screen" hidden id="careers" aria-labelledby="careers-title">
+   <div class="wrap formlayout">
+    <div class="info-rail"><div class="intro-block"><h1 id="careers-title">Join Our Team</h1><p class="lede">Interested in international trade or logistics? Tell us which role you’re looking for and where you’re based.</p></div></div>
+    <div class="formcolumn">
+     <form id="application" data-kind="application" novalidate autocomplete="off">
+      <h2 tabindex="-1">Application</h2>
+      <p class="banner">Prototype only. Use sample details. Nothing will be sent.</p>
+      <div class="error-alert" role="alert" tabindex="-1" hidden></div>
+      <div class="fields">
+       <div class="field"><label for="first"><span>First name</span> <span class="note">(optional)</span></label><input name="first" id="first"></div>
+       <div class="field"><label for="last"><span>Last name</span> <span class="note">(optional)</span></label><input name="last" id="last"></div>
+       <div class="field"><label for="job-email">Email</label><input name="job-email" type="email" id="job-email" required data-error="Enter an email address."></div>
+       <div class="field"><label for="tel"><span>Phone</span> <span class="note">(optional)</span></label><input name="tel" type="tel" id="tel"></div>
+       <div class="field"><label for="location">Location</label><input name="location" id="location" required data-error="Enter your location."></div>
+       <div class="field"><label for="position">Position</label><input name="position" id="position" required data-error="Enter the position you are seeking."></div>
+       <div class="field full"><label for="profile">LinkedIn profile</label><input name="profile" type="url" required id="profile" placeholder="https://www.linkedin.com/in/…" data-error="Enter your LinkedIn profile URL."></div>
+       <div class="full"><a class="textlink" href="#privacy">Privacy Policy</a></div>
+      </div>
+      <button class="primary" type="submit">Review application <svg aria-hidden="true"><use href="#right"/></svg></button>
+     </form>
+     <div class="review" hidden></div><div class="done" hidden></div>
+    </div>
+   </div>
+  </section>
+  <section class="screen" hidden id="privacy" aria-labelledby="privacy-title">
+   <div class="hero"><div class="wrap lead compact">
+    <h1 id="privacy-title">Privacy Policy</h1>
+    <p>Overview of the policy dated 12 March 2025. The complete policy is available on Secton’s website.</p>
+   </div></div>
+   <div class="wrap band">
+    <h2>Policy Overview</h2>
+    <div class="copy">
+     <h3 class="sub">Personal Information</h3><p>What information is collected, how it is processed, who may receive it and how long it is retained.</p>
+     <h3 class="sub">Privacy Choices</h3><p>Children’s privacy, tracking preferences, email subscriptions and external links.</p>
+     <h3 class="sub">Security and Contact</h3><p>Information security, data breaches, policy changes, acceptance and how to raise a question or complaint.</p>
+     <div class="actions"><a class="primary" href="https://www.secton.ae/privacy-policy" target="_blank" rel="noopener noreferrer">Read the full policy <svg aria-hidden="true"><use href="#out"/></svg></a>
+     <a class="textlink" id="privacyBack" href="#home">Return home</a></div>
+    </div>
+   </div>
+  </section>
+  <section class="screen" id="map" lang="ru" hidden aria-labelledby="map-title">
+   <div class="wrap">
+    <div class="mapintro"><h1 id="map-title">Карта сайта</h1><p>Выберите страницу, чтобы перейти к её макету.</p></div>
+    <div class="tree">
+     <a class="root node" href="#home"><h2>Home <svg aria-hidden="true"><use href="#out"/></svg></h2></a>
+     <div class="children">
+      <a class="node" href="#services"><h2>Services <svg aria-hidden="true"><use href="#out"/></svg></h2><p>Организация сделок, логистический и морской консалтинг.</p></a>
+      <a class="node" href="#commodities"><h2>Commodities <svg aria-hidden="true"><use href="#out"/></svg></h2><p>С какими видами сырья и нефтепродуктов работает Secton.</p></a>
+      <a class="node" href="#company"><h2>Company <svg aria-hidden="true"><use href="#out"/></svg></h2><p>Компания, рынки, партнёрства и социальные проекты.</p></a>
+      <a class="node" href="#contact"><h2>Contact <svg aria-hidden="true"><use href="#out"/></svg></h2><p>Контакты офиса и обращение по выбранной задаче.</p></a>
+     </div>
+    </div>
+    <div class="aux"><strong>Из подвала любой страницы</strong>
+     <a class="textlink" href="#careers">Careers</a><a class="textlink" href="#privacy">Privacy Policy</a>
+     <button class="plainbtn" type="button" data-signup>Newsletter</button>
+    </div>
+    <p class="note">Заявка на консультацию и запрос по сделке ведут в Contact. Подписка открывается в отдельном окне.</p>
+   </div>
+  </section>
+ </main>
+ <footer class="foot">
+  <div class="wrap footin">
+   <a class="wordmark" href="#home" aria-label="Secton home">SECTON</a>
+   <a class="mail" href="mailto:info@secton.ae">info@secton.ae</a>
+   <a href="#careers">Careers</a><a href="#privacy">Privacy Policy</a>
+   <button type="button" data-signup>Newsletter</button>
+  </div>
+ </footer>
+</div>
+<dialog id="newsletter" aria-labelledby="news-title">
+ <div class="dialoghead"><h2 id="news-title">Newsletter</h2><button type="button" class="close" aria-label="Close newsletter">×</button></div>
+ <form novalidate autocomplete="off" data-kind="subscription">
+  <p class="banner">Prototype only. No subscription will be created.</p>
+  <div class="error-alert" role="alert" tabindex="-1" hidden></div>
+  <div class="fields">
+   <div class="field full"><label for="news-email">Email</label><input type="email" name="news-email" id="news-email" data-error="Enter an email address." required></div>
+   <div class="field full"><label class="check" for="consent"><input type="checkbox" required name="consent" id="consent" data-error="Select the checkbox to continue.">I’d like to receive news from Secton.</label></div>
+   <div class="full"><a class="textlink" href="#privacy">Privacy Policy</a></div>
+  </div>
+  <button class="primary" type="submit">Preview subscription</button>
+ </form>
+ <div class="done" hidden></div>
+</dialog>
+<script>
+'use strict';
+const one = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const viewport = one('#viewport'), newsletter = one('#newsletter'), topic = one('#topic');
+const menu = one('#menu'), navbar = one('.navbar'), controls = one('.controls');
+const pages = {home:'Home',services:'Services',company:'Company',contact:'Contact',commodities:'Commodities',careers:'Join Our Team',privacy:'Privacy Policy',map:'Карта сайта'};
+const hints = {
+  general: 'Describe your question or project.',
+  trade: 'Mention the commodity, volume and route if you know them.',
+  logistics: 'Which route or part of your supply chain would you like to improve?',
+  marine: 'Tell us about the vessel or offshore operation you are planning.',
+  partner: 'Tell us about your company and the partnership you have in mind.'
+};
+new ResizeObserver(()=>document.documentElement.style.setProperty('--offset',controls.offsetHeight+'px')).observe(controls);
+function setMenu(open) {
+  navbar.classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',String(open));
+  one('span',menu).textContent=open?'Close':'Menu';
+  one('use',menu).setAttribute('href',open?'#cross':'#hamburger');
+  if(open) one('#nav a').focus({preventScroll:true});
+}
+menu.onclick=()=>setMenu(!navbar.classList.contains('open'));
+for(const type of ['pointerdown','focusin']) document.addEventListener(type,e=>{
+  if(navbar.classList.contains('open') && !navbar.contains(e.target)) setMenu(false);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && navbar.classList.contains('open')) {setMenu(false);menu.focus()}
+});
+new ResizeObserver(()=>{if(menu.offsetWidth===0 && navbar.classList.contains('open'))setMenu(false)}).observe(viewport);
+function changeDevice(phone) {
+  setMenu(false);
+  document.body.classList.toggle('phone',phone);
+  one('#desktop').setAttribute('aria-pressed',String(!phone));
+  one('#phone').setAttribute('aria-pressed',String(phone));
+  window.scrollTo(0,0);
+}
+one('#phone').onclick=()=>changeDevice(true);
+one('#desktop').onclick=()=>changeDevice(false);
+function current(link,active,kind='page') {
+  if(active)link.setAttribute('aria-current',kind);
+  else link.removeAttribute('aria-current');
+}
+function reveal(element) {
+  element.focus({preventScroll:true});
+  const rect=element.getBoundingClientRect();
+  if(rect.top<controls.offsetHeight+12 || rect.bottom>innerHeight*.72) element.scrollIntoView({block:'start'});
+}
+function showState(form,part,focus=false) {
+  const box=form.parentElement;
+  form.hidden=part!=='edit';
+  for(const panel of all('.review,.done',box))panel.hidden=!panel.classList.contains(part);
+  if(focus) reveal(part==='edit'?one('h2',form):one('.'+part+' h2',box));
+}
+const enquiry = one('#enquiry'), application=one('#application');
+let route='',page='';
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+function rememberPosition() {
+  const pos={y:window.scrollY,w:viewport.clientWidth,newsletter:newsletter.open};
+  history.replaceState({...history.state,pos},'');
+}
+function draw(initial=false,restoring=false) {
+  const prevPage=page;
+  route=location.hash||'#home';
+  const [id,detail]=route.slice(1).split('/');
+  page=Object.hasOwn(pages,id)?id:'home';
+  const map=page==='map';
+  if(newsletter.open)newsletter.close();
+  setMenu(false);
+  for(const panel of all('.screen'))panel.hidden=panel.id!==page;
+  one('.sitehead').hidden=one('.foot').hidden=map;
+  current(one('#protoLink'),!map);
+  current(one('#mapLink'),map);
+  one('#protoLink').setAttribute('href',map?(history.state?.origin||'#home'):route);
+  all('#nav a,.nav-contact,.foot a[href^="#"]:not(.wordmark)').forEach(link=>current(link,link.hash==='#'+page));
+  const service=all('[data-service]').find(a=>a.dataset.service===detail)||one('[data-service]');
+  for(const panel of all('[data-service]')) panel.hidden=panel!==service;
+  for(const link of all('.choice'))current(link,link.hash==='#services/'+service.dataset.service,'location');
+  if(page==='privacy') {
+    const back=one('#privacyBack'), source=history.state?.origin||'#home';
+    const originPage=source.slice(1).split('/')[0];
+    back.setAttribute('href',source);
+    back.textContent=history.state?.fromNewsletter?'Back to newsletter':({careers:'Back to application',contact:'Back to enquiry',map:'Back to site map',home:'Return home'})[originPage]||'Back to '+pages[originPage];
+  }
+  if(page==='contact') {
+    if(Object.hasOwn(hints,detail))topic.value=detail;
+    else if(!one('#message').value && !one('#email').value && !one('#name').value)topic.value='general';
+    one('#hint').textContent=hints[topic.value];
+  }
+  const form=page==='contact'?enquiry:page==='careers'?application:null;
+  let stage='edit';
+  if(form){
+    if(history.state?.step==='review' && valid(form)) {
+      buildReview(form);stage='review';
+    } else if(history.state?.step==='done' && one('.done h2',form.parentElement))stage='done';
+    showState(form,stage);
+  }
+  document.title=(page==='services'?one('h2',service).textContent+' · ':'')+pages[page]+' — Secton';
+  const pos=restoring?history.state?.pos:null;
+  if(pos && pos.w===viewport.clientWidth && stage==='edit'){
+    one('#content').focus({preventScroll:true});
+    window.scrollTo(0,pos.y);
+    if(pos.newsletter)openNewsletter();
+    return;
+  }
+  window.scrollTo(0,0);
+  if(page==='services' && detail && (prevPage==='services'||viewport.clientWidth<=780)) {
+    const heading=one('h2',service);
+    heading.focus({preventScroll:true});
+    if(viewport.clientWidth<=780){
+      const target=innerHeight-controls.offsetHeight>510?one('.choices'):heading;
+      target.scrollIntoView({block:'start'});
+    }
+  } else if(form && (prevPage===page || stage!=='edit'))showState(form,stage,true);
+  else if(!initial)one('#content').focus({preventScroll:true});
+}
+function navigate(hash) {
+  if(location.hash!==hash || history.state?.step){
+    rememberPosition();
+    history.pushState({origin:route,fromNewsletter:newsletter.open},'',hash);
+  }
+  draw();
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(link.hash==='#content')return reveal(one('#content'));
+  if(link.id==='protoLink' && page==='map' && history.state?.origin===link.hash){history.back();return}
+  if(link.id==='privacyBack' && history.state?.origin){history.back();return}
+  if(link.closest('.error-alert'))return reveal(document.getElementById(link.hash.slice(1)));
+  navigate(link.hash);
+});
+window.addEventListener('popstate',()=>draw(false,true));
+window.addEventListener('hashchange',()=>{if(route!==(location.hash||'#home'))draw()});
+topic.onchange=()=>{
+  one('#hint').textContent=hints[topic.value];
+  route='#contact/'+topic.value;
+  one('#protoLink').setAttribute('href',route);
+  history.replaceState(null,'',route);
+};
+
+function fields(form){return all('input,textarea,select',form)}
+function problem(field) {
+  if(field.required && (!field.value.trim() || (field.type==='checkbox' && !field.checked)))return field.dataset.error;
+  if(field.type==='email' && field.validity.typeMismatch)return 'Enter a valid email address, like name@example.com.';
+  if(field.type==='url' && (field.validity.typeMismatch||!/^https?:\/\/(?:[\w-]+\.)?linkedin\.com\/in\/[^/?#\s]+/i.test(field.value.trim())))return 'Enter a profile link, like https://www.linkedin.com/in/your-name.';
+  return '';
+}
+function valid(form){return fields(form).every(input=>!problem(input))}
+function make(tag,text,cls='') {
+  const node=document.createElement(tag);node.textContent=text;node.className=cls;return node;
+}
+function validate(form,focus) {
+  const alert=one('.error-alert',form), list=make('ul','');
+  fields(form).forEach(field=>{
+    const group=field.closest('.field'), warning=problem(field);
+    one('.problem',group)?.remove();
+    const ids=field.id==='message'?['hint']:[];
+    if(warning){
+      field.setAttribute('aria-invalid','true');
+      const inline=make('p',warning,'problem');
+      inline.id=field.id+'-problem';ids.push(inline.id);group.append(inline);
+      const li=make('li',''), link=make('a',warning);
+      link.href='#'+field.id;li.append(link);list.append(li);
+    }else field.removeAttribute('aria-invalid');
+    if(ids.length)field.setAttribute('aria-describedby',ids.join(' '));
+    else field.removeAttribute('aria-describedby');
+  });
+  const errors=list.children.length;
+  alert.hidden=!errors;
+  alert.replaceChildren();
+  if(errors) {
+    alert.append(make('strong',errors===1?'Check one field before continuing.':'Check '+errors+' fields before continuing.'),list);
+    if(focus)reveal(alert);
+  }
+  return !errors;
+}
+function buildReview(form){
+  const box=one('.review',form.parentElement);
+  const title=make('h2','Check your '+form.dataset.kind);
+  title.tabIndex=-1;
+  const list=make('dl','','info');
+  fields(form).forEach(field=>{
+    const value=field.tagName==='SELECT'?field.selectedOptions[0].textContent:field.value.trim();
+    if(!value)return;
+    const label=field.labels[0].textContent.trim().replace(' (optional)','');
+    const row=make('div','');
+    row.append(make('dt',label),make('dd',value));list.append(row);
+  });
+  const actions=make('div','','actions');
+  const edit=make('button','Edit details','plainbtn'), finish=make('button','Finish demo','primary');
+  edit.type=finish.type='button';
+  edit.onclick=()=>history.back();
+  finish.onclick=()=>complete(form);
+  actions.append(finish,edit);
+  box.replaceChildren(title,make('p','This is a preview. Nothing will be sent.','banner'),list,actions);
+}
+function complete(form){
+  const kind=form.dataset.kind, signup=kind==='subscription';
+  const box=one('.done',form.parentElement);
+  const title=make('h2','Demo complete');
+  title.tabIndex=-1;
+  const actions=make('div','','actions'), button=make('button',signup?'Close':'New '+kind,'primary');
+  button.type='button';
+  button.onclick=()=>{
+    if(signup){newsletter.close();return}
+    history.replaceState(null,'',route);draw();
+  };
+  actions.append(button);
+  if(!signup) {
+    const home=make('a','Return home','textlink');home.href='#home';actions.append(home);
+    one('.review',form.parentElement).replaceChildren();
+  }
+  box.replaceChildren(title,make('p',signup?'No subscription was created.':'Your '+kind+' was not sent. Sample details have been cleared.'),actions);
+  form.reset();
+  if(form===enquiry){
+    route='#contact';history.replaceState({step:'done'},'',route);one('#protoLink').setAttribute('href',route);
+    one('#hint').textContent=hints.general;
+  }
+  if(form===application)history.replaceState({step:'done'},'',route);
+  showState(form,'done',true);
+}
+for(const form of all('form')){
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!validate(form,true))return;
+    if(form.dataset.kind==='subscription'){complete(form);return}
+    history.replaceState(null,'',route);
+    history.pushState({step:'review'},'',route);
+    buildReview(form);
+    showState(form,'review',true);
+  });
+  form.addEventListener('input',e=>{
+    if(e.target.hasAttribute('aria-invalid') && !problem(e.target))validate(form,false);
+  });
+  form.addEventListener('change',e=>{
+    if(!one('.error-alert',form).hidden && e.target.hasAttribute('aria-invalid')) validate(form,false);
+  });
+}
+function openNewsletter(){
+  showState(one('form',newsletter),'edit');
+  newsletter.showModal();
+  one('#news-email').focus();
+}
+all('[data-signup]').forEach(button=>button.onclick=openNewsletter);
+one('.close',newsletter).onclick=()=>newsletter.close();
+newsletter.addEventListener('click',e=>{
+  if(e.target!==newsletter)return;
+  const rect=newsletter.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)newsletter.close();
+});
+draw(true);
+</script>
+</body>
+</html>
