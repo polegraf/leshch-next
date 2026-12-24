@@ -39,7 +39,6 @@ svg{display:block;flex:none;width:1.2em;height:1.2em;stroke:currentColor;stroke-
 .devices button[aria-pressed=true]{background:#454545}
 #viewport{background:white;min-height:calc(100vh - var(--offset,var(--tool)));container-type:inline-size;display:flex;flex-direction:column;margin:0 auto}
 .phone #viewport{max-width:390px;margin:22px auto;border:1px solid #bbb;box-sizing:content-box}
-body:has(dialog[open]){overflow:hidden}
 @media(max-width:780px){
  .devices{display:none}
  .view{justify-content:center}
@@ -100,8 +99,7 @@ h3{font-size:clamp(22px,1.83cqw,31px);letter-spacing:-.035em}
 .foot{background:var(--grey);border-top:1px solid var(--line);padding-block:28px}
 .footin{display:flex;align-items:center;gap:clamp(18px,2.2cqw,40px);font-size:15px;flex-wrap:wrap}
 .foot .wordmark{font-size:20px;letter-spacing:-.055em;font-weight:700;margin-right:auto}
-.foot a:not(.wordmark):hover,.foot button:hover{text-decoration:underline;text-underline-offset:3px}
-.foot button{display:inline-flex;align-items:center;min-height:44px}
+.foot a:not(.wordmark):hover{text-decoration:underline;text-underline-offset:3px}
 .foot .mail{font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .choices{display:flex;flex-direction:column;align-self:start;border-top:1px solid #999}
 .choice{min-height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:13px;gap:14px;letter-spacing:-.018em;font-size:clamp(16px,1.28cqw,21px)}
@@ -144,11 +142,9 @@ details .info>div:last-child{border:0}
 .fields{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:19px 18px}
 .field{display:flex;flex-direction:column;min-width:0;gap:6px}
 .full,.wide{grid-column:1/-1}
-label,.check-label{font-size:16px;font-weight:500;line-height:1.35;letter-spacing:-.012em}
+label{font-size:16px;font-weight:500;line-height:1.35;letter-spacing:-.012em}
 input,textarea,select{padding:11px 12px;line-height:1.4;font-size:16px;border:1px solid #777;min-height:46px;color:#181818;width:100%}
 textarea{min-height:104px;resize:vertical;display:block}
-.check{display:flex;gap:12px;align-items:center;min-height:44px;line-height:1.4}
-.check input{min-height:0;width:20px;height:20px;margin:0;accent-color:#222;flex:none}
 [aria-invalid=true]{border:2px solid #9a2424}
 .problem,.error-alert{color:#912424;font-size:15px;font-weight:550}
 .error-alert{border:2px solid currentColor;margin-top:18px;padding:13px 15px}
@@ -160,12 +156,6 @@ textarea{min-height:104px;resize:vertical;display:block}
 .review .info{margin-bottom:24px}
 .done{border-top:1px solid #333;padding-top:24px}
 .done p{font-size:18px}
-dialog{max-width:min(462px,92vw);width:100%;background:#fff;border:1px solid #666;padding:32px;position:fixed;color:#111;max-height:92dvh}
-dialog::backdrop{background:#1117}
-dialog h2{font-size:28px;margin-bottom:14px}
-.dialoghead{display:flex;justify-content:space-between;align-items:start;gap:16px}
-.close{display:grid;place-items:center;min-width:44px;height:44px;margin:-7px -11px 0 0;font-size:30px}
-.close:hover{background:#eee}
 </style>
 <style>
 #map{background:#f6f6f5;padding:clamp(28px,5cqw,76px) 0}
@@ -277,15 +267,13 @@ dialog h2{font-size:28px;margin-bottom:14px}
 [tabindex="-1"],.field input,.field textarea,.field select{scroll-margin-block:22px}
 .review .info>div{grid-template-columns:30% minmax(0,1fr)}
 .field .problem{font-weight:500}
-#newsletter{overscroll-behavior:contain}
 .formcolumn,.review,.review .info,.fields,.fields>.field{min-width:0}
-.phone dialog{max-width:min(360px,92vw)}
 #content:has(#map:not([hidden])){background:#f6f6f5}
 @container(max-width:520px){.review .info>div{grid-template-columns:minmax(0,1fr)}}
 @media (forced-colors:active){.choice[aria-current],.controlbar [aria-current]{text-decoration:underline}}
 @media print{
  html,body,#viewport{background:#fff!important}
- .controls,.skip,dialog,.menu{display:none!important}
+ .controls,.skip,.menu{display:none!important}
  .phone #viewport{margin:0;border:0;max-width:none}
  .hero,.foot,.continue,.primary,.button{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .formlayout,.band,.teasers,.info>div,.linkrow{break-inside:avoid}
@@ -524,7 +512,7 @@ dialog h2{font-size:28px;margin-bottom:14px}
     <h2>Policy Overview</h2>
     <div class="copy">
      <h3 class="sub">Personal Information</h3><p>What information is collected, how it is processed, who may receive it and how long it is retained.</p>
-     <h3 class="sub">Privacy Choices</h3><p>Children’s privacy, tracking preferences, email subscriptions and external links.</p>
+     <h3 class="sub">Privacy Choices</h3><p>Children’s privacy, tracking preferences and external links.</p>
      <h3 class="sub">Security and Contact</h3><p>Information security, data breaches, policy changes, acceptance and how to raise a question or complaint.</p>
      <div class="actions"><a class="primary" href="https://www.secton.ae/privacy-policy" target="_blank" rel="noopener noreferrer">Read the full policy <svg aria-hidden="true"><use href="#out"/></svg></a>
      <a class="textlink" id="privacyBack" href="#home">Return home</a></div>
@@ -545,9 +533,8 @@ dialog h2{font-size:28px;margin-bottom:14px}
     </div>
     <div class="aux"><strong>Из подвала любой страницы</strong>
      <a class="textlink" href="#careers">Careers</a><a class="textlink" href="#privacy">Privacy Policy</a>
-     <button class="plainbtn" type="button" data-signup>Newsletter</button>
     </div>
-    <p class="note">Заявка на консультацию и запрос по сделке ведут в Contact. Подписка открывается в отдельном окне.</p>
+    <p class="note">Заявка на консультацию и запрос по сделке ведут в Contact.</p>
    </div>
   </section>
  </main>
@@ -556,29 +543,14 @@ dialog h2{font-size:28px;margin-bottom:14px}
    <a class="wordmark" href="#home" aria-label="Secton home">SECTON</a>
    <a class="mail" href="mailto:info@secton.ae">info@secton.ae</a>
    <a href="#careers">Careers</a><a href="#privacy">Privacy Policy</a>
-   <button type="button" data-signup>Newsletter</button>
   </div>
  </footer>
 </div>
-<dialog id="newsletter" aria-labelledby="news-title">
- <div class="dialoghead"><h2 id="news-title">Newsletter</h2><button type="button" class="close" aria-label="Close newsletter">×</button></div>
- <form novalidate autocomplete="off" data-kind="subscription">
-  <p class="banner">Prototype only. No subscription will be created.</p>
-  <div class="error-alert" role="alert" tabindex="-1" hidden></div>
-  <div class="fields">
-   <div class="field full"><label for="news-email">Email</label><input type="email" name="news-email" id="news-email" data-error="Enter an email address." required></div>
-   <div class="field full"><label class="check" for="consent"><input type="checkbox" required name="consent" id="consent" data-error="Select the checkbox to continue.">I’d like to receive news from Secton.</label></div>
-   <div class="full"><a class="textlink" href="#privacy">Privacy Policy</a></div>
-  </div>
-  <button class="primary" type="submit">Preview subscription</button>
- </form>
- <div class="done" hidden></div>
-</dialog>
 <script>
 'use strict';
 const one = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-const viewport = one('#viewport'), newsletter = one('#newsletter'), topic = one('#topic');
+const viewport = one('#viewport'), topic = one('#topic');
 const menu = one('#menu'), navbar = one('.navbar'), controls = one('.controls');
 const pages = {home:'Home',services:'Services',company:'Company',contact:'Contact',commodities:'Commodities',careers:'Join Our Team',privacy:'Privacy Policy',map:'Карта сайта'};
 const hints = {
@@ -632,7 +604,7 @@ const enquiry = one('#enquiry'), application=one('#application');
 let route='',page='';
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 function rememberPosition() {
-  const pos={y:window.scrollY,w:viewport.clientWidth,newsletter:newsletter.open};
+  const pos={y:window.scrollY,w:viewport.clientWidth};
   history.replaceState({...history.state,pos},'');
 }
 function draw(initial=false,restoring=false) {
@@ -641,7 +613,6 @@ function draw(initial=false,restoring=false) {
   const [id,detail]=route.slice(1).split('/');
   page=Object.hasOwn(pages,id)?id:'home';
   const map=page==='map';
-  if(newsletter.open)newsletter.close();
   setMenu(false);
   for(const panel of all('.screen'))panel.hidden=panel.id!==page;
   one('.sitehead').hidden=one('.foot').hidden=map;
@@ -656,7 +627,7 @@ function draw(initial=false,restoring=false) {
     const back=one('#privacyBack'), source=history.state?.origin||'#home';
     const originPage=source.slice(1).split('/')[0];
     back.setAttribute('href',source);
-    back.textContent=history.state?.fromNewsletter?'Back to newsletter':({careers:'Back to application',contact:'Back to enquiry',map:'Back to site map',home:'Return home'})[originPage]||'Back to '+pages[originPage];
+    back.textContent=({careers:'Back to application',contact:'Back to enquiry',map:'Back to site map',home:'Return home'})[originPage]||'Back to '+pages[originPage];
   }
   if(page==='contact') {
     if(Object.hasOwn(hints,detail))topic.value=detail;
@@ -676,7 +647,6 @@ function draw(initial=false,restoring=false) {
   if(pos && pos.w===viewport.clientWidth && stage==='edit'){
     one('#content').focus({preventScroll:true});
     window.scrollTo(0,pos.y);
-    if(pos.newsletter)openNewsletter();
     return;
   }
   window.scrollTo(0,0);
@@ -693,7 +663,7 @@ function draw(initial=false,restoring=false) {
 function navigate(hash) {
   if(location.hash!==hash || history.state?.step){
     rememberPosition();
-    history.pushState({origin:route,fromNewsletter:newsletter.open},'',hash);
+    history.pushState({origin:route},'',hash);
   }
   draw();
 }
@@ -718,7 +688,7 @@ topic.onchange=()=>{
 
 function fields(form){return all('input,textarea,select',form)}
 function problem(field) {
-  if(field.required && (!field.value.trim() || (field.type==='checkbox' && !field.checked)))return field.dataset.error;
+  if(field.required && !field.value.trim())return field.dataset.error;
   if(field.type==='email' && field.validity.typeMismatch)return 'Enter a valid email address, like name@example.com.';
   if(field.type==='url' && (field.validity.typeMismatch||!/^https?:\/\/(?:[\w-]+\.)?linkedin\.com\/in\/[^/?#\s]+/i.test(field.value.trim())))return 'Enter a profile link, like https://www.linkedin.com/in/your-name.';
   return '';
@@ -773,22 +743,19 @@ function buildReview(form){
   box.replaceChildren(title,make('p','This is a preview. Nothing will be sent.','banner'),list,actions);
 }
 function complete(form){
-  const kind=form.dataset.kind, signup=kind==='subscription';
+  const kind=form.dataset.kind;
   const box=one('.done',form.parentElement);
   const title=make('h2','Demo complete');
   title.tabIndex=-1;
-  const actions=make('div','','actions'), button=make('button',signup?'Close':'New '+kind,'primary');
+  const actions=make('div','','actions'), button=make('button','New '+kind,'primary');
   button.type='button';
   button.onclick=()=>{
-    if(signup){newsletter.close();return}
     history.replaceState(null,'',route);draw();
   };
   actions.append(button);
-  if(!signup) {
-    const home=make('a','Return home','textlink');home.href='#home';actions.append(home);
-    one('.review',form.parentElement).replaceChildren();
-  }
-  box.replaceChildren(title,make('p',signup?'No subscription was created.':'Your '+kind+' was not sent. Sample details have been cleared.'),actions);
+  const home=make('a','Return home','textlink');home.href='#home';actions.append(home);
+  one('.review',form.parentElement).replaceChildren();
+  box.replaceChildren(title,make('p','Your '+kind+' was not sent. Sample details have been cleared.'),actions);
   form.reset();
   if(form===enquiry){
     route='#contact';history.replaceState({step:'done'},'',route);one('#protoLink').setAttribute('href',route);
@@ -801,7 +768,6 @@ for(const form of all('form')){
   form.addEventListener('submit',e=>{
     e.preventDefault();
     if(!validate(form,true))return;
-    if(form.dataset.kind==='subscription'){complete(form);return}
     history.replaceState(null,'',route);
     history.pushState({step:'review'},'',route);
     buildReview(form);
@@ -814,18 +780,6 @@ for(const form of all('form')){
     if(!one('.error-alert',form).hidden && e.target.hasAttribute('aria-invalid')) validate(form,false);
   });
 }
-function openNewsletter(){
-  showState(one('form',newsletter),'edit');
-  newsletter.showModal();
-  one('#news-email').focus();
-}
-all('[data-signup]').forEach(button=>button.onclick=openNewsletter);
-one('.close',newsletter).onclick=()=>newsletter.close();
-newsletter.addEventListener('click',e=>{
-  if(e.target!==newsletter)return;
-  const rect=newsletter.getBoundingClientRect();
-  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)newsletter.close();
-});
 draw(true);
 </script>
 </body>
