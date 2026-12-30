@@ -9,6 +9,16 @@ import LazyVideo from './LazyVideo';
 
 const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
+// Главный заголовок. Пока в админке (SEO → Tagline) стоит старый текст, показываем новый;
+// как только Tagline там изменят, на сайте будет текст из админки.
+// Пробелы внутри фраз и перед • неразрывные: строка рвётся только после точки.
+function heroTitle(tagline) {
+  const text = (tagline || '').trim();
+  const full = text === 'Graphic Design • Brand Creation' ? `Art Direction • ${text}` : text;
+  if (!full.includes('•')) return full;
+  return full.split('•').map((part) => part.trim().replace(/ /g, '\u00a0')).join('\u00a0• ');
+}
+
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
@@ -89,7 +99,7 @@ export default function HomeClient({ projects: initialProjects, seo: initialSeo 
 
       <div style={{ padding: `0 ${px} 120px` }}>
         <div style={{ padding: isMobile ? '48px 0 40px' : '48px 0 36px', borderBottom: '1px solid rgba(255,255,255,.07)' }}>
-          <h1 style={{ fontSize: isMobile ? 'clamp(43px,11vw,62px)' : 'clamp(64px,8vw,120px)', fontWeight: 700, letterSpacing: '-.04em', lineHeight: .92, color: '#fff' }}>{seo?.tagline}</h1>
+          <h1 style={{ fontSize: isMobile ? 'clamp(43px,11vw,62px)' : 'clamp(64px,8vw,120px)', fontWeight: 700, letterSpacing: '-.04em', lineHeight: .92, color: '#fff' }}>{heroTitle(seo?.tagline)}</h1>
         </div>
 
         <div style={{ display: 'flex', gap: 0, flexWrap: 'wrap', padding: '16px 0', borderBottom: '1px solid rgba(255,255,255,.07)', marginBottom: isMobile ? 32 : 56 }}>
