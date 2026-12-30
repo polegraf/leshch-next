@@ -6,7 +6,7 @@ import { verifyAdmin } from '@/lib/db';
 
 const AdminPanel = dynamic(() => import('./AdminPanel'), { ssr: false });
 
-const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
+const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
 export default function AdminClient({ projects, seo }) {
   const [authed, setAuthed] = useState(false);

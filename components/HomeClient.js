@@ -7,7 +7,7 @@ import { toSlug } from '@/lib/db';
 import { IntroThumb, IntroOverlay, isEmbed } from './FeaturedIntro';
 import LazyVideo from './LazyVideo';
 
-const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
+const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -107,7 +107,7 @@ export default function HomeClient({ projects: initialProjects, seo: initialSeo 
               <RevealCard key={p.id} delay={0} onClick={() => handleProjectClick(p)} style={{ cursor: (p.ready || p.linkTo) ? 'pointer' : 'default' }}>
                 <ThumbMedia project={p} isMobile={isMobile} eager={i < 2} />
                 <div style={{ padding: '12px 0 4px' }}>
-                  <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.3 }}>{p.title}</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.3 }}>{p.title}</div>
                   <div style={{ fontSize: 13, color: 'rgba(255,255,255,.45)', letterSpacing: '.03em', textTransform: 'uppercase', marginTop: 4 }}>{p.subtitle}{p.location || p.year ? ` · ${[p.location, p.year].filter(Boolean).join(' ')}` : ''}</div>
                 </div>
               </RevealCard>

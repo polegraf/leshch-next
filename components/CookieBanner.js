@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
+const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);

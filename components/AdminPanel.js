@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { saveProjects, saveSettings, toSlug } from '@/lib/db';
 import { INTRO_ITEM, INTRO_SRC } from './FeaturedIntro';
 
-const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
+const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 const R2_PUBLIC_URL = 'https://pub-1d609b9fa58348d39ec4c351d671a989.r2.dev';
 
 const CATEGORIES = ["all", "brand", "logo", "packaging", "ui", "photo", "motion", "print", "illustration"];
@@ -164,7 +164,7 @@ function PhotoAdminEditor({ photos, onChange, inputStyle, labelStyle }) {
             {p.url && <img src={p.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, color: '#fff', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.location || p.caption || '—'}</div>
+            <div style={{ fontSize: 11, color: '#fff', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.location || p.caption || '—'}</div>
             <div style={{ fontSize: 10, color: 'rgba(255,255,255,.35)', marginTop: 2 }}>{p.date}</div>
           </div>
           <div style={{ display: 'flex', gap: 4 }}>

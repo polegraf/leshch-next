@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
+const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
 const WarningIcon = () => (
   <svg width="200" height="180" viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">

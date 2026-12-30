@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import Nav from './Nav';
 import Footer from './Footer';
 
-const HN = { fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" };
+const HN = { fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif" };
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);

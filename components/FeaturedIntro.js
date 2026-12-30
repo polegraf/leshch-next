@@ -103,7 +103,7 @@ function SwipeHint({ visible, label }) {
           position: 'absolute', left: 12, top: 12, zIndex: 2, height: 30, padding: '0 12px 0 10px', borderRadius: 15,
           display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none',
           background: 'rgba(0,0,0,.45)', border: '1px solid rgba(255,255,255,.25)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-          color: 'rgba(255,255,255,.9)', fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif', fontSize: 11, fontWeight: 700,
+          color: 'rgba(255,255,255,.9)', fontFamily: "var(--font-space), 'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: 11, fontWeight: 700,
           letterSpacing: '.1em', textTransform: 'uppercase', lineHeight: 1,
           opacity: visible ? 1 : 0, transform: visible ? 'none' : 'translateY(-4px)', transition: 'opacity .5s ease, transform .5s ease',
         }}
